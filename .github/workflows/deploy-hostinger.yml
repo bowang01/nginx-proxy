@@ -26,7 +26,7 @@ jobs:
             PORTFOLIO_UPSTREAM=portfolio-app-1:8081
             
             LOTA_DOMAIN=lota.bowang.tech
-            LOTA_UPSTREAM=lota-web:8080
+            LOTA_UPSTREAM=lota-frontend-1:80
             
             ANIMAL_DOMAIN=animal.bowang.tech
             ANIMAL_UPSTREAM=animal-front:18080
@@ -38,3 +38,7 @@ jobs:
 
             JOBTRACK_DOMAIN=jobtrack.bowang.tech
             JOBTRACK_UPSTREAM=jobtrack-jobtrack-app-1:5566
+            SITES=lota
+            LOTA_DOMAIN=${{ vars.LOTA_DOMAIN || 'lota.bowang.tech' }}
+            LOTA_ALIASES=${{ vars.LOTA_ALIASES }}
+            

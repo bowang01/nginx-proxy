@@ -16,7 +16,7 @@ services:
 
       LOTA_DOMAIN: ${LOTA_DOMAIN:-lota.bowang.tech}
       LOTA_ALIASES: ${LOTA_ALIASES:-}
-      LOTA_UPSTREAM: ${LOTA_UPSTREAM:-lota-web:8080}
+      LOTA_UPSTREAM: ${LOTA_UPSTREAM:-lota-frontend-1:80}
 
       ANIMAL_DOMAIN: ${ANIMAL_DOMAIN:-animal.bowang.tech}
       ANIMAL_ALIASES: ${ANIMAL_ALIASES:-}
@@ -32,6 +32,7 @@ services:
       JOBTRACK_DOMAIN: ${JOBTRACK_DOMAIN:-jobtrack.bowang.tech}
       JOBTRACK_ALIASES: ${JOBTRACK_ALIASES:-}
       JOBTRACK_UPSTREAM: ${JOBTRACK_UPSTREAM:-jobtrack-jobtrack-app-1:5566}
+      
     volumes:
       - certbot_www:/var/www/certbot
       - certbot_certs:/etc/letsencrypt
