@@ -20,7 +20,7 @@ jobs:
           docker-compose-path: docker-compose.yml
           environment-variables: |
             ACME_EMAIL=${{ secrets.ACME_EMAIL }}
-            SITES=portfolio lota animal hospital jobtrack
+            SITES=portfolio lota animal hospital jobtrack crm
             PORTFOLIO_DOMAIN=${{ vars.PORTFOLIO_DOMAIN || 'portfolio.bowang.tech' }}
             PORTFOLIO_ALIASES=${{ vars.PORTFOLIO_ALIASES }}
             PORTFOLIO_UPSTREAM=portfolio-app-1:8081
@@ -39,3 +39,7 @@ jobs:
 
             JOBTRACK_DOMAIN=jobtrack.bowang.tech
             JOBTRACK_UPSTREAM=jobtrack-jobtrack-app-1:5566
+
+            CRM_DOMAIN=crm.bowang.tech
+            CRM_UPSTREAM=crm-web:80
+            CRM_UNLOGGED=/api/v1/public/ /q/ /r/

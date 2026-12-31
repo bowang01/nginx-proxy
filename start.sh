@@ -23,6 +23,7 @@ render_sites() {
         upstream=$(site_value "$site" UPSTREAM)
         api_upstream=$(site_value "$site" API_UPSTREAM)
         api_path=$(site_value "$site" API_PATH)
+        unlogged=$(site_value "$site" UNLOGGED)
 
         if [ -z "$domain" ] || [ -z "$upstream" ]; then
             echo "Skip site ${site}: DOMAIN or UPSTREAM is empty."
@@ -45,7 +46,7 @@ location /${api_path}/ {
     proxy_http_version 1.1;
     proxy_set_header Host \$host;
     proxy_set_header X-Real-IP \$remote_addr;
-    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For \$remote_addr;
     proxy_set_header X-Forwarded-Proto \$scheme;
     proxy_read_timeout 300s;
     proxy_send_timeout 300s;
@@ -56,14 +57,28 @@ EOF
             API_LOCATION=""
         fi
 
-        export DOMAIN DOMAIN_ALIASES UPSTREAM API_LOCATION
+        # <SITE>_UNLOGGED: space-separated path prefixes that carry keys or tokens. Requests under them
+        # are not logged, and the site's other requests are logged without their query string
+        if [ -n "$unlogged" ]; then
+            unlogged_pattern=$(echo $unlogged | tr ' ' '|')
+            LOG_SETTINGS=$(cat <<EOF
+set \$log_request 1;
+    if (\$uri ~ "^(${unlogged_pattern})") { set \$log_request 0; }
+    access_log /var/log/nginx/access.log no_query if=\$log_request;
+EOF
+)
+        else
+            LOG_SETTINGS=""
+        fi
+
+        export DOMAIN DOMAIN_ALIASES UPSTREAM API_LOCATION LOG_SETTINGS
 
         if [ -f "/etc/letsencrypt/live/${domain}/fullchain.pem" ]; then
-            envsubst '${DOMAIN} ${DOMAIN_ALIASES} ${UPSTREAM} ${API_LOCATION}' \
+            envsubst '${DOMAIN} ${DOMAIN_ALIASES} ${UPSTREAM} ${API_LOCATION} ${LOG_SETTINGS}' \
                 < /etc/nginx/tpl/ssl.conf.template \
                 > /etc/nginx/conf.d/${site}.conf
         else
-            envsubst '${DOMAIN} ${DOMAIN_ALIASES} ${UPSTREAM} ${API_LOCATION}' \
+            envsubst '${DOMAIN} ${DOMAIN_ALIASES} ${UPSTREAM} ${API_LOCATION} ${LOG_SETTINGS}' \
                 < /etc/nginx/tpl/http.conf.template \
                 > /etc/nginx/conf.d/${site}.conf
         fi

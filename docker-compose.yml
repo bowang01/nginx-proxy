@@ -9,7 +9,7 @@ services:
       - "443:443"
     environment:
       ACME_EMAIL: ${ACME_EMAIL:-}
-      SITES: ${SITES:-portfolio lota animal hospital jobtrack}
+      SITES: ${SITES:-portfolio lota animal hospital jobtrack crm}
       PORTFOLIO_DOMAIN: ${PORTFOLIO_DOMAIN:-portfolio.bowang.tech}
       PORTFOLIO_ALIASES: ${PORTFOLIO_ALIASES:-}
       PORTFOLIO_UPSTREAM: ${PORTFOLIO_UPSTREAM:-portfolio-app-1:8081}
@@ -32,6 +32,12 @@ services:
       JOBTRACK_DOMAIN: ${JOBTRACK_DOMAIN:-jobtrack.bowang.tech}
       JOBTRACK_ALIASES: ${JOBTRACK_ALIASES:-}
       JOBTRACK_UPSTREAM: ${JOBTRACK_UPSTREAM:-jobtrack-jobtrack-app-1:5566}
+
+      # The CRM's web container handles /api/ itself, so no API_UPSTREAM. Keys and tokens are in these paths
+      CRM_DOMAIN: ${CRM_DOMAIN:-crm.bowang.tech}
+      CRM_ALIASES: ${CRM_ALIASES:-}
+      CRM_UPSTREAM: ${CRM_UPSTREAM:-crm-web:80}
+      CRM_UNLOGGED: ${CRM_UNLOGGED:-/api/v1/public/ /q/ /r/}
       
     volumes:
       - certbot_www:/var/www/certbot
